@@ -9,6 +9,8 @@ from fastapi import (
 
 from fastapi.middleware.cors import CORSMiddleware
 
+from fastapi.responses import JSONResponse
+
 import os
 import sys
 
@@ -59,9 +61,15 @@ from agents.learning_roadmap_agent import (
 )
 
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List
 
 import learning_progress
+
+# ============================================================
+# Agent 7 - AI Career Copilot (per-user RAG chat)
+# ============================================================
+
+import copilot_rag
 
 # ============================================================
 # Auth - full login system (bcrypt + JWT)
@@ -1664,3 +1672,106 @@ def get_platform_links(
                 "documentation"
             ))
     }
+
+
+# ==========================================
+# AGENT 7 - AI CAREER COPILOT (RAG)
+# ==========================================
+#
+# A retrieval-augmented chat that answers ONLY from the
+# logged-in user's own agent data (Career Twin, job
+# postings, roadmap, learning progress). The corpus is
+# rebuilt per request, so answers always reflect the data
+# currently stored - nothing about the user can be invented,
+# because nothing about the user is handed to the model
+# beyond what was retrieved.
+# ==========================================
+
+class CopilotChatTurn(BaseModel):
+
+    role: str
+
+    content: str
+
+
+class CopilotRequest(BaseModel):
+
+    message: str
+
+    history: Optional[List[CopilotChatTurn]] = None
+
+
+@app.post("/copilot")
+def copilot_chat(
+    request: CopilotRequest,
+    current_user: dict = Depends(
+        get_current_user
+    )
+):
+    """Chat with the Career Copilot.
+
+    Grounded in THIS user's data:
+
+        message  - the question
+        history  - optional recent conversation turns
+                   [{"role": "user"|"assistant",
+                     "content": "..."}], newest last
+
+    Returns {"success", "answer", "sources"} where sources
+    are the data sections (e.g. SKILL GAPS, JOB
+    OPPORTUNITIES) the answer was grounded in.
+    """
+
+    history = request.history or []
+
+    # Belt-and-braces: enforce the shape and keep the domain
+    # narrow even though Pydantic already validated it.
+
+    clean_history = []
+
+    for turn in history[-8:]:
+
+        if not isinstance(turn, dict) and not hasattr(
+            turn, "model_dump"
+        ):
+            continue
+
+        data = (
+            turn.model_dump()
+            if hasattr(turn, "model_dump")
+            else turn
+        )
+
+        role = str(data.get("role", "")).strip()
+
+        content = str(data.get("content", "")).strip()
+
+        if (
+            role in ("user", "assistant")
+            and content
+        ):
+            clean_history.append(
+                {
+                    "role": role,
+                    "content": content,
+                }
+            )
+
+    result = copilot_rag.answer_copilot_question(
+        _user_id_from_token(current_user),
+        request.message,
+        clean_history,
+    )
+
+    if not result.get("success"):
+
+        return JSONResponse(
+            status_code=200,
+            content={
+                "success": False,
+                "answer": result.get("answer", ""),
+                "sources": result.get("sources", []),
+            },
+        )
+
+    return result

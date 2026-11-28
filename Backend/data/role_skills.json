@@ -62,31 +62,71 @@
         "sources": []
     },
     "Machine Learning Engineer": {
-        "core_skills": [
+        "role": "Machine Learning Engineer",
+        "experience_level": "Entry Level",
+        "category": null,
+        "industry": "ai",
+        "required_skills": [
+            "Python programming",
+            "SQL fundamentals",
+            "Linear algebra and calculus",
+            "Probability and statistics",
+            "Supervised and unsupervised learning",
+            "Model evaluation metrics (accuracy, precision, recall, F1, ROC-AUC, MSE, RMSE)",
+            "Data preprocessing and cleaning",
+            "Feature engineering basics",
+            "scikit-learn",
+            "pandas",
+            "NumPy",
+            "Matplotlib/Seaborn",
+            "Git version control",
+            "Software engineering fundamentals (modular code, debugging, unit testing)",
+            "Machine learning lifecycle awareness (training, validation, deployment basics)"
+        ],
+        "preferred_skills": [
+            "PyTorch or TensorFlow/Keras",
+            "Deep learning fundamentals (neural networks, CNNs, transformers basics)",
+            "MLOps basics (model versioning, monitoring, retraining triggers)",
+            "Docker containerization",
+            "CI/CD basics for ML",
+            "Experiment tracking (MLflow, Weights & Biases)",
+            "Cloud platform familiarity (AWS, GCP, or Azure)",
+            "Big data tools (Apache Spark, distributed computing basics)",
+            "NLP or computer vision fundamentals",
+            "REST API basics for model serving"
+        ],
+        "tools": [
             "Python",
-            "Statistics",
-            "Machine Learning",
-            "Deep Learning",
-            "SQL"
-        ],
-        "frameworks": [
-            "Scikit-learn",
-            "PyTorch",
-            "TensorFlow"
-        ],
-        "deployment": [
-            "Docker",
-            "CI/CD"
-        ],
-        "mlops": [
-            "MLOps",
-            "MLflow"
+            "Jupyter Notebooks / JupyterLab",
+            "VS Code or PyCharm",
+            "GitHub / GitLab",
+            "scikit-learn",
+            "pandas",
+            "NumPy",
+            "Matplotlib",
+            "Seaborn",
+            "PyTorch or TensorFlow (preferred)",
+            "MLflow or Weights & Biases (preferred)",
+            "Docker (preferred)"
         ],
         "cloud": [
-            "AWS",
-            "Azure",
-            "Google Cloud"
-        ]
+            "AWS (SageMaker, S3, EC2, IAM basics)",
+            "Google Cloud Platform (Vertex AI, Cloud Storage, Compute Engine basics)",
+            "Microsoft Azure (Azure Machine Learning, Blob Storage basics)"
+        ],
+        "responsibilities": [
+            "Assist in data collection, cleaning, and preprocessing",
+            "Perform exploratory data analysis and feature engineering",
+            "Train, tune, and evaluate machine learning models under supervision",
+            "Implement and maintain machine learning pipelines",
+            "Collaborate with data scientists, software engineers, and product teams",
+            "Support model deployment to staging and production environments",
+            "Monitor model performance and assist in debugging drift or degradation",
+            "Document experiments, model versions, and hyperparameters",
+            "Participate in code reviews, stand-ups, and agile ceremonies",
+            "Write and maintain technical documentation for ML components"
+        ],
+        "sources": []
     },
     "Backend Engineer": {
         "role": "Backend Engineer",
