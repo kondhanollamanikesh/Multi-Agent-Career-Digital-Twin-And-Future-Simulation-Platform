@@ -274,13 +274,14 @@ function makeElement(tag) {
   const element = {
     tagName: tag || "div",
     textContent: "",
-    innerHTML: "",
     value: "",
     checked: false,
     hidden: false,
     disabled: false,
     dataset: {},
     style: {},
+    children: [],
+    parentNode: null,
     classList: {
       add() {},
       remove() {},
@@ -289,7 +290,19 @@ function makeElement(tag) {
     },
     addEventListener() {},
     removeEventListener() {},
-    appendChild() {},
+    appendChild(child) {
+      this.children.push(child);
+      child.parentNode = this;
+    },
+    remove() {
+      const parent = this.parentNode;
+      if (parent) {
+        parent.children = parent.children.filter(
+          item => item !== this
+        );
+      }
+      this.parentNode = null;
+    },
     querySelector() { return null; },
     querySelectorAll() { return []; },
     closest() { return null; },
@@ -298,6 +311,17 @@ function makeElement(tag) {
     scrollTop: 0,
     scrollHeight: 0
   };
+
+  let innerHTML = "";
+
+  Object.defineProperty(element, "innerHTML", {
+    get() { return innerHTML; },
+    set(value) {
+      innerHTML = String(value);
+      element.children = [];
+    },
+    configurable: true
+  });
 
   return element;
 }
@@ -399,6 +423,20 @@ global.fetch = async (url, options) => {
 
   if (String(url).includes("/learning-roadmap")) {
     return response({ body: REAL_ROADMAP });
+  }
+
+  if (String(url).includes("/copilot")) {
+
+    return response({
+      body: {
+        success: true,
+        answer:
+          "You already have **SQL** and Python on record, " +
+          "and your top gap is **Statistics**.\n" +
+          "Your readiness is 63%.",
+        sources: ["SKILL GAPS", "READINESS", "JOB OPPORTUNITIES"]
+      }
+    });
   }
 
   return response({
@@ -611,6 +649,119 @@ async function testPageLoader(id, loaderKey) {
   if (targetRoleInput.value !== "Software Engineer") {
     failures += 1;
   }
+
+  /* -----------------------------------------
+     COPILOT UI - rendering + real API wiring
+     ----------------------------------------- */
+
+  const chatMessages =
+    global.document.getElementById("chatMessages");
+
+  context.greetCopilot();
+
+  const greetingOk =
+    chatMessages.children.length === 2 &&
+    chatMessages.children[0].innerHTML
+      .includes("Hi Manikesh!") &&
+    chatMessages.children[0].innerHTML
+      .includes("Career Twin data");
+
+  console.log(
+    `${greetingOk ? "PASS" : "FAIL"}  copilot greeting personalised`
+  );
+
+  if (!greetingOk) failures += 1;
+
+  context.addChatMessage(
+    "assistant",
+    "You have **SQL** skills.\nNext: Statistics.",
+    ["SKILL GAPS", "JOB OPPORTUNITIES", "SKILL GAPS"]
+  );
+
+  const rendered =
+    chatMessages.children[
+      chatMessages.children.length - 2
+    ];
+
+  const chips =
+    chatMessages.children[
+      chatMessages.children.length - 1
+    ];
+
+  const renderOk =
+    rendered.innerHTML.includes("<strong>SQL</strong>") &&
+    rendered.innerHTML.includes("<br>") &&
+    chips.className === "copilot-sources" &&
+    chips.children.length === 3; // label + 2 unique tags
+
+  console.log(
+    `${renderOk ? "PASS" : "FAIL"}  copilot renders bold/newlines + unique source chips`
+  );
+
+  if (!renderOk) failures += 1;
+
+  context.addChatMessage(
+    "assistant",
+    "<img src=x onerror=alert(1)>"
+  );
+
+  const escapedMessage =
+    chatMessages.children[chatMessages.children.length - 1];
+
+  const xssOk =
+    escapedMessage.innerHTML.includes("&lt;img") &&
+    !escapedMessage.innerHTML.includes("<img");
+
+  console.log(
+    `${xssOk ? "PASS" : "FAIL"}  copilot escapes model HTML`
+  );
+
+  if (!xssOk) failures += 1;
+
+  /* Full round trip through askCopilot -> apiFetch -> stub
+     POST /copilot, then assert the answer and history. */
+
+  await context.askCopilot("What skills do I have?");
+
+  const lastMessage =
+    chatMessages.children[chatMessages.children.length - 2];
+
+  const lastChips =
+    chatMessages.children[chatMessages.children.length - 1];
+
+  /* `let` bindings are not properties of the vm context;
+     read them with runInContext. */
+
+  const copilotHistory = api.runInContext(
+    "copilotHistory",
+    context
+  );
+
+  const roundTripOk =
+    lastMessage.innerHTML.includes("<strong>SQL</strong>") &&
+    lastChips.className === "copilot-sources" &&
+    lastChips.children.length === 4 &&
+    copilotHistory.length === 2 &&
+    copilotHistory[0].role === "user" &&
+    copilotHistory[1].role === "assistant";
+
+  console.log(
+    `${roundTripOk ? "PASS" : "FAIL"}  copilot round-trip: request -> answer -> sources -> history`
+  );
+
+  if (!roundTripOk) failures += 1;
+
+  /* Typing indicator must be gone after the reply. */
+
+  const typingGone = !chatMessages.children.some(
+    child => child.id === "copilotTyping"
+  );
+
+  console.log(
+    `${typingGone ? "PASS" : "FAIL"}  copilot typing indicator cleared`
+  );
+
+  if (!typingGone) failures += 1;
 
   console.log(
     failures

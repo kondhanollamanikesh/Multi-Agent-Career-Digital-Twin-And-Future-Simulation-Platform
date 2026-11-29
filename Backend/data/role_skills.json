@@ -424,5 +424,71 @@
             "Stay current with emerging AI technologies, frameworks, and cloud services"
         ],
         "sources": []
+    },
+    "java developer": {
+        "role": "java developer",
+        "experience_level": "Entry Level",
+        "category": null,
+        "industry": "mnc",
+        "required_skills": [
+            ":Core Java (Java 8/11/17/21): OOP principles, Collections Framework, Streams API, Exception Handling, Multithreading/Concurrency, Generics, Lambda Expressions, Functional Interfaces, Module System (JPMS), Memory Management (JVM, Garbage Collection)",
+            "Build Tools: Maven or Gradle (dependency management, build lifecycle, multi-module projects)",
+            "Version Control: Git (branching strategies, merging, rebasing, pull requests)",
+            "Databases: SQL (Joins, Subqueries, Indexing, Transactions, ACID), Relational DB (PostgreSQL, MySQL, Oracle), Basic ORM (JPA/Hibernate)",
+            "Web Fundamentals: HTTP/HTTPS, RESTful API design, JSON/XML, Servlet API basics, Spring Boot (Auto-configuration, Starters, Actuator, Spring MVC, Spring Data JPA, Spring Security basics)",
+            "Testing: Unit Testing (JUnit 5, Mockito), Integration Testing basics (Testcontainers, @SpringBootTest)",
+            "IDE Proficiency: IntelliJ IDEA or Eclipse (debugging, refactoring, shortcuts)",
+            "Problem Solving: Data Structures & Algorithms (Arrays, Lists, Maps, Sets, Trees, Graphs, Sorting/Searching, Big-O notation)",
+            "Operating Systems: Linux basics (CLI, file permissions, process management, shell scripting basics)",
+            "Software Development Lifecycle (SDLC): Agile/Scrum ceremonies, Ticket tracking (Jira), Code Review practices"
+        ],
+        "preferred_skills": [
+            "Spring Ecosystem: Spring Cloud (Config, Gateway, Eureka/Resilience4j), Spring Batch, Spring Integration, WebFlux (Reactive)",
+            "Containerization: Docker (Dockerfile, Compose), Kubernetes basics (Pods, Services, Deployments, Helm charts)",
+            "Cloud Platforms: AWS (EC2, RDS, S3, Lambda, ECS/EKS, CloudWatch) or Azure/GCP equivalents",
+            "Messaging: Kafka, RabbitMQ, or AWS SQS/SNS",
+            "Caching: Redis, Caffeine, Ehcache",
+            "Observability: Logging (SLF4J/Logback, ELK Stack/EFK, Loki), Metrics (Micrometer, Prometheus, Grafana), Distributed Tracing (OpenTelemetry, Jaeger, Zipkin)",
+            "CI/CD: Jenkins, GitLab CI, GitHub Actions, ArgoCD/Flux",
+            "API Documentation: OpenAPI/Swagger, Postman",
+            "Architecture Patterns: Microservices vs Monolith, Domain-Driven Design (DDD) basics, Event-Driven Architecture, CQRS, Saga Pattern",
+            "NoSQL: MongoDB, Cassandra, DynamoDB",
+            "Security: OAuth2/OIDC, JWT, Keycloak/Okta integration, OWASP Top 10 awareness",
+            "Other Languages: Kotlin, Groovy, Python, Go, JavaScript/TypeScript (React/Angular/Vue) for full-stack context"
+        ],
+        "tools": [
+            "IDE: IntelliJ IDEA (Ultimate/Community), VS Code",
+            "Build: Maven, Gradle",
+            "Version Control: Git, GitHub/GitLab/Bitbucket",
+            "Database Tools: DBeaver, DataGrip, pgAdmin, MySQL Workbench, Flyway/Liquibase (migrations)",
+            "API Testing: Postman, Insomnia, curl/httpie",
+            "Containerization: Docker Desktop, Podman",
+            "Kubernetes: kubectl, k9s, Lens, Helm",
+            "CI/CD: Jenkins, GitLab CI, GitHub Actions",
+            "Monitoring/Logging: Grafana, Prometheus, Kibana, Datadog, New Relic, Splunk",
+            "Collaboration: Jira, Confluence, Slack/Teams, Notion"
+        ],
+        "cloud": [
+            "Primary: AWS (most common in MNCs), Azure, or GCP",
+            "Core Services: Compute (EC2, ECS, EKS, Lambda, Fargate), Database (RDS, Aurora, DynamoDB), Storage (S3, EFS), Networking (VPC, ALB/NLB, Route53, CloudFront), Security (IAM, KMS, Secrets Manager, WAF), Messaging (SQS, SNS, EventBridge, MSK/Kafka)",
+            "Infrastructure as Code: Terraform, AWS CloudFormation, Pulumi, AWS CDK",
+            "Serverless: AWS Lambda, API Gateway, Step Functions",
+            "DevOps Services: CodePipeline, CodeBuild, CodeDeploy, ECR"
+        ],
+        "responsibilities": [
+            "Develop, test, and maintain backend services and APIs using Java and Spring Boot",
+            "Write clean, maintainable, and well-documented code following team standards (Clean Code, SOLID principles)",
+            "Participate in code reviews (author and reviewer) ensuring quality and knowledge sharing",
+            "Collaborate with Product Managers, Designers, QA, and other Engineers to refine requirements and implement features",
+            "Troubleshoot and debug production issues (log analysis, stack traces, performance profiling)",
+            "Write unit, integration, and contract tests to ensure reliability",
+            "Contribute to CI/CD pipeline maintenance and deployment processes",
+            "Assist in database schema design, query optimization, and migration scripts",
+            "Participate in Agile ceremonies (Stand-ups, Sprint Planning, Retrospectives, Refinement)",
+            "Continuously learn new frameworks, tools, and best practices relevant to the tech stack",
+            "Document technical designs (ADRs), API specs, and runbooks",
+            "Address technical debt and refactor legacy code under guidance"
+        ],
+        "sources": []
     }
 }

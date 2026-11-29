@@ -115,7 +115,7 @@ client = ChatNVIDIA(
 
     model=os.getenv(
         "NVIDIA_LLM_MODEL",
-        "nvidia/nemotron-3.5-super-vl-120b-a12b"
+        "mistralai/mistral-large-4-1t-a52b"
     ),
 
     api_key=os.getenv(

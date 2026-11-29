@@ -194,12 +194,248 @@ function closeMobileSidebar() {
 
 
 /* =========================================================
-   COPILOT
+   COPILOT CHAT - grounded RAG over the USER'S OWN data.
+   Every answer comes from POST /copilot, whose backend
+   (copilot_rag.py) retrieves only from the logged-in
+   user's agent data (Career Twin, jobs, roadmap, progress).
    ========================================================= */
+
+let copilotHistory = [];
+
+let copilotBusy = false;
+
+let copilotGreeted = false;
+
+function renderCopilotText(element, text) {
+
+  /* Answers can contain **bold** and newlines. Escape first,
+     then apply the tiny safe subset, so model output can
+     never inject HTML. */
+
+  const escaped = String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  element.innerHTML = escaped
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\n/g, "<br>");
+}
+
+
+function addChatMessage(role, text, sources) {
+
+  const aiMessage =
+    document.createElement("div");
+
+  aiMessage.className =
+    role === "user" ? "message user" : "message";
+
+  if (role === "user") {
+
+    aiMessage.textContent = text;
+
+  } else {
+
+    renderCopilotText(aiMessage, text);
+  }
+
+  chatMessages.appendChild(aiMessage);
+
+  /* Source chips show which stored data sections the
+     answer was grounded in. */
+
+  if (
+    role !== "user" &&
+    Array.isArray(sources) &&
+    sources.length
+  ) {
+
+    const sourcesRow =
+      document.createElement("div");
+
+    sourcesRow.className = "copilot-sources";
+
+    const label =
+      document.createElement("span");
+
+    label.className = "copilot-source";
+
+    label.style.background = "transparent";
+
+    label.textContent = "From your data:";
+
+    sourcesRow.appendChild(label);
+
+    const unique = [...new Set(sources)];
+
+    for (const source of unique) {
+
+      const chip =
+        document.createElement("span");
+
+      chip.className = "copilot-source";
+
+      chip.textContent = String(source).replace(
+        /_/g,
+        " "
+      );
+
+      sourcesRow.appendChild(chip);
+    }
+
+    chatMessages.appendChild(sourcesRow);
+  }
+
+  chatMessages.scrollTop =
+    chatMessages.scrollHeight;
+
+  return aiMessage;
+}
+
+
+function showTypingIndicator() {
+
+  const typing =
+    document.createElement("div");
+
+  typing.className = "message";
+
+  typing.id = "copilotTyping";
+
+  typing.innerHTML =
+    '<span class="copilot-typing">' +
+    "<span></span><span></span><span></span>" +
+    "</span>";
+
+  chatMessages.appendChild(typing);
+
+  chatMessages.scrollTop =
+    chatMessages.scrollHeight;
+
+  return typing;
+}
+
+
+async function askCopilot(question) {
+
+  if (copilotBusy) return;
+
+  copilotBusy = true;
+
+  if (chatInput) chatInput.disabled = true;
+
+  addChatMessage("user", question);
+
+  const typing = showTypingIndicator();
+
+  try {
+
+    const response = await apiFetch("/copilot", {
+      method: "POST",
+
+      body: JSON.stringify({
+        message: question,
+
+        history: copilotHistory.slice(-8),
+      }),
+    });
+
+    const data = await response.json();
+
+    typing.remove();
+
+    const answer = data.answer || "";
+
+    if (!answer) {
+
+      addChatMessage(
+        "assistant",
+        "Sorry - I couldn't answer that just now. " +
+          "Please try again."
+      );
+    } else {
+
+      addChatMessage(
+        "assistant",
+        answer,
+        data.sources
+      );
+
+      copilotHistory.push(
+        { role: "user", content: question },
+        {
+          role: "assistant",
+          content: answer,
+        }
+      );
+
+      if (copilotHistory.length > 20) {
+
+        copilotHistory =
+          copilotHistory.slice(-20);
+      }
+    }
+
+  } catch (error) {
+
+    if (typing.parentNode) typing.remove();
+
+    addChatMessage(
+      "assistant",
+      "I can't reach the Copilot service right " +
+        "now. Check that the backend is running, " +
+        "then try again."
+    );
+  } finally {
+
+    copilotBusy = false;
+
+    if (chatInput) {
+      chatInput.disabled = false;
+
+      chatInput.focus();
+    }
+  }
+}
+
+
+function greetCopilot() {
+
+  if (copilotGreeted || !chatMessages) return;
+
+  copilotGreeted = true;
+
+  const user = getAuthUser();
+
+  const firstName = user && user.name
+    ? user.name.trim().split(" ")[0]
+    : "";
+
+  chatMessages.innerHTML = "";
+
+  addChatMessage(
+    "assistant",
+    (firstName ? `Hi ${firstName}! ` : "Hi! ") +
+      "I answer only from YOUR Career Twin data - " +
+      "skills, gaps, jobs, market signals and your " +
+      "learning progress."
+  );
+
+  addChatMessage(
+    "assistant",
+    "Try: \"Which jobs match me?\", \"What should " +
+      "I learn first?\" or \"How is my readiness " +
+      "calculated?\""
+  );
+}
+
 
 function openCopilot() {
 
   copilotOverlay.classList.add("open");
+
+  greetCopilot();
 
   setTimeout(() => {
 
@@ -5354,7 +5590,7 @@ if (copilotOverlay) {
 
 
 /* =========================================================
-   COPILOT CHAT
+   COPILOT CHAT SUBMIT
    ========================================================= */
 
 if (chatForm) {
@@ -5365,62 +5601,16 @@ if (chatForm) {
 
       event.preventDefault();
 
-
       const question =
         chatInput.value.trim();
-
 
       if (!question) {
         return;
       }
 
-
-      /* User message */
-
-      const userMessage =
-        document.createElement(
-          "div"
-        );
-
-      userMessage.className =
-        "message user";
-
-      userMessage.textContent =
-        question;
-
-
-      chatMessages.appendChild(
-        userMessage
-      );
-
-
       chatInput.value = "";
 
-
-      /* Temporary AI response */
-
-      setTimeout(() => {
-
-        const aiMessage =
-          document.createElement(
-            "div"
-          );
-
-        aiMessage.className =
-          "message";
-
-        aiMessage.textContent =
-          "I can help you analyze your career profile, skills, learning path, jobs, and future career decisions.";
-
-        chatMessages.appendChild(
-          aiMessage
-        );
-
-
-        chatMessages.scrollTop =
-          chatMessages.scrollHeight;
-
-      }, 500);
+      askCopilot(question);
 
     }
   );
